@@ -1,0 +1,35 @@
+
+# Environnements Python
+venv/
+.venv/
+env/
+
+# Git
+.git/
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+
+# MLflow local
+mlruns/
+mlflow.db
+
+# IDE
+.vscode/
+.idea/
+
+# Donnees et notebooks non necessaires a l'API
+data/
+notebooks/
+
+# Tests et scripts de developpement
+tests/
+training/
+registry/
+
+# Fichiers temporaires
+*.log
+.DS_Store
+Thumbs.db
