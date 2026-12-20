@@ -1,3 +1,4 @@
+
 """API de prediction du prix d'une maison.
 
 Lancer (depuis la RACINE du projet) :
@@ -9,21 +10,35 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
+import mlflow
 import mlflow.sklearn
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-# Dossier du modele : api/model par defaut, ou la variable d'environnement MODEL_PATH (utile avec Docker)
+# Modele local : api/model par defaut
 MODEL_PATH = Path(os.getenv("MODEL_PATH", Path(__file__).resolve().parent / "model"))
+
+# Modele distant : MLflow Model Registry (utilise avec Docker Compose)
+MODEL_URI = os.getenv("MODEL_URI")
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000")
 
 etat = {}   # contient le modele, charge UNE seule fois au demarrage
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    etat["modele"] = mlflow.sklearn.load_model(str(MODEL_PATH))
+    if MODEL_URI:
+        # Chargement depuis le serveur MLflow
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+        etat["modele"] = mlflow.sklearn.load_model(MODEL_URI)
+        print(f"Modele charge depuis MLflow : {MODEL_URI}")
+    else:
+        # Chargement local (fonctionnement sans Docker Compose)
+        etat["modele"] = mlflow.sklearn.load_model(str(MODEL_PATH))
+        print(f"Modele charge localement depuis : {MODEL_PATH}")
+
     yield
     etat.clear()
 
@@ -64,7 +79,7 @@ def construire_ligne(maison: Maison) -> pd.DataFrame:
     ligne = {c: np.nan for c in colonnes}
     ligne.update({k: v for k, v in maison.model_dump().items() if k in ligne})
     df = pd.DataFrame([ligne])
-    cat_cols = modele.named_steps["prep"].transformers_[1][2]     # colonnes categorielles du modele
+    cat_cols = modele.named_steps["prep"].transformers_[1][2]
     df[cat_cols] = df[cat_cols].astype(object)
     return df
 
