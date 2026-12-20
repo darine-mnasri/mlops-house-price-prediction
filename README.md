@@ -20,19 +20,8 @@ LightGBM.
 - Pandas
 - Scikit-learn
 - LightGBM
-- MLflow
-- FastAPI
-- Docker
-- GitHub Actions
-- Jenkins
 
-## Structure
-- data/: données du projet
-- notebooks/: exploration et entraînement
-- models/: modèle et résultats
-- training/: scripts MLflow
-- api/: API FastAPI
-- tests/: tests automatisés
+
 - docs/: documentation
 
 ## Membres
